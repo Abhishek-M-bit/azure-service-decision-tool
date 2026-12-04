@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test: renderUseCases Function</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .test-result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+    .pass { background-color: #d4edda; color: #155724; }
+    .fail { background-color: #f8d7da; color: #721c24; }
+    .use-case-card { 
+      border: 1px solid #ccc; 
+      margin: 10px; 
+      padding: 15px; 
+      border-radius: 4px; 
+    }
+    .use-case-fallback { 
+      background-color: #fff3cd; 
+      padding: 10px; 
+    }
+  </style>
+</head>
+<body>
+  <h1>Test: renderUseCases Function</h1>
+  
+  <div id="test-results"></div>
+  
+  <h2>Rendered Output:</h2>
+  <div id="test-container"></div>
+
+  <!-- Load the comparison module -->
+  <script src="js/comparison.js"></script>
+  
+  <script>
+    // Test harness
+    const results = [];
+    
+    function assert(condition, message) {
+      results.push({
+        pass: condition,
+        message: message
+      });
+    }
+
+    // --- Test 1: Render use cases in valid container ---
+    console.log('Test 1: Valid container');
+    renderUseCases('test-container');
+    const container = document.getElementById('test-container');
+    
+    assert(container.innerHTML.length > 0, 'Container has content after rendering');
+    assert(container.innerHTML.includes('Recommended Service:'), 'Service label present');
+    assert(container.innerHTML.includes('Azure Load Balancer'), 'Load Balancer mentioned');
+    assert(container.innerHTML.includes('Azure Application Gateway'), 'Application Gateway mentioned');
+    assert(container.innerHTML.includes('Azure Traffic Manager'), 'Traffic Manager mentioned');
+    
+    const cards = container.querySelectorAll('.use-case-card');
+    assert(cards.length === 6, `6 use case cards rendered (got ${cards.length})`);
+    
+    // --- Test 2: Check card structure ---
+    console.log('Test 2: Card structure');
+    const firstCard = cards[0];
+    assert(firstCard.querySelector('.use-case-service') !== null, 'Card has service element');
+    assert(firstCard.querySelector('.use-case-industry') !== null, 'Card has industry element');
+    assert(firstCard.querySelector('.use-case-scenario') !== null, 'Card has scenario element');
+    assert(firstCard.querySelector('.use-case-explanation') !== null, 'Card has explanation element');
+    
+    // --- Test 3: Verify data content ---
+    console.log('Test 3: Data content');
+    const serviceText = firstCard.querySelector('.use-case-service').textContent;
+    assert(serviceText.includes('Azure'), 'Service name contains "Azure"');
+    
+    const scenario = firstCard.querySelector('.use-case-scenario').textContent;
+    assert(scenario.length >= 50, `Scenario length >= 50 chars (got ${scenario.length})`);
+    
+    const explanation = firstCard.querySelector('.use-case-explanation').textContent;
+    assert(explanation.length >= 100, `Explanation length >= 100 chars (got ${explanation.length})`);
+    
+    // --- Test 4: Missing container ---
+    console.log('Test 4: Missing container');
+    let threw = false;
+    try {
+      renderUseCases('nonexistent-container');
+    } catch (e) {
+      threw = true;
+    }
+    assert(!threw, 'No error thrown for missing container');
+    
+    // --- Test 5: isUseCaseComplete validation ---
+    console.log('Test 5: isUseCaseComplete validation');
+    assert(!isUseCaseComplete(null), 'Returns false for null');
+    assert(!isUseCaseComplete({ service: '', industry: 'x', scenario: 'x'.repeat(50), explanation: 'x'.repeat(100) }), 'Returns false for empty service');
+    assert(!isUseCaseComplete({ service: 'Test', industry: 'x', scenario: 'short', explanation: 'x'.repeat(100) }), 'Returns false for short scenario');
+    assert(!isUseCaseComplete({ service: 'Test', industry: 'x', scenario: 'x'.repeat(50), explanation: 'short' }), 'Returns false for short explanation');
+    assert(isUseCaseComplete({ service: 'Test', industry: 'Gaming', scenario: 'x'.repeat(50), explanation: 'x'.repeat(100) }), 'Returns true for valid use case');
+    
+    // --- Test 6: Fallback for incomplete data ---
+    console.log('Test 6: Fallback for incomplete data');
+    const testContainer = document.createElement('div');
+    testContainer.id = 'fallback-test';
+    document.body.appendChild(testContainer);
+    
+    // Temporarily modify USE_CASES
+    const originalLength = USE_CASES.length;
+    USE_CASES.push({ service: '', industry: '', scenario: 'short', explanation: 'short' });
+    renderUseCases('fallback-test');
+    
+    const fallbackCards = testContainer.querySelectorAll('.use-case-fallback');
+    assert(fallbackCards.length > 0, 'Fallback card rendered for incomplete entry');
+    assert(testContainer.innerHTML.includes('unavailable'), 'Fallback message contains "unavailable"');
+    
+    // Restore USE_CASES
+    USE_CASES.length = originalLength;
+    
+    // --- Render results ---
+    const resultsDiv = document.getElementById('test-results');
+    let passed = 0;
+    let failed = 0;
+    
+    results.forEach(result => {
+      const div = document.createElement('div');
+      div.className = 'test-result ' + (result.pass ? 'pass' : 'fail');
+      div.textContent = (result.pass ? 'PASS' : 'FAIL') + ': ' + result.message;
+      resultsDiv.appendChild(div);
+      
+      if (result.pass) passed++;
+      else failed++;
+    });
+    
+    const summary = document.createElement('div');
+    summary.className = 'test-result ' + (failed === 0 ? 'pass' : 'fail');
+    summary.innerHTML = `<strong>Summary: ${passed} passed, ${failed} failed</strong>`;
+    resultsDiv.insertBefore(summary, resultsDiv.firstChild);
+    
+    console.log(`Summary: ${passed} passed, ${failed} failed`);
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test QUESTIONS Data Structure</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .pass { color: green; }
+    .fail { color: red; }
+    h2 { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>QUESTIONS Data Structure Validation</h1>
+  <div id="output"></div>
+
+  <script src="js/decision-engine.js"></script>
+  <script>
+    const output = document.getElementById('output');
+    let html = '';
+
+    function pass(msg) {
+      html += '<p class="pass">✓ ' + msg + '</p>';
+    }
+
+    function fail(msg) {
+      html += '<p class="fail">✗ ' + msg + '</p>';
+    }
+
+    function info(msg) {
+      html += '<p>' + msg + '</p>';
+    }
+
+    function heading(msg) {
+      html += '<h2>' + msg + '</h2>';
+    }
+
+    // Test 1: QUESTIONS exists and has 7 items
+    heading('Test 1: Question Count');
+    if (typeof QUESTIONS !== 'undefined') {
+      pass('QUESTIONS is defined');
+      if (QUESTIONS.length === 7) {
+        pass('QUESTIONS has exactly 7 questions');
+      } else {
+        fail('QUESTIONS has ' + QUESTIONS.length + ' questions, expected 7');
+      }
+    } else {
+      fail('QUESTIONS is not defined');
+    }
+
+    // Test 2: Each question structure
+    heading('Test 2: Question Structure');
+    let structureValid = true;
+    QUESTIONS.forEach(function(q, i) {
+      const qNum = i + 1;
+      info('<strong>Q' + qNum + ' [' + (q.dimension || 'NO DIMENSION') + ']:</strong> "' + (q.text || 'NO TEXT') + '"');
+
+      if (!q.id) {
+        fail('  Q' + qNum + ' missing id');
+        structureValid = false;
+      }
+      if (!q.dimension) {
+        fail('  Q' + qNum + ' missing dimension');
+        structureValid = false;
+      }
+      if (!q.text) {
+        fail('  Q' + qNum + ' missing text');
+        structureValid = false;
+      }
+      if (!Array.isArray(q.answers)) {
+        fail('  Q' + qNum + ' answers is not an array');
+        structureValid = false;
+      } else {
+        const answerCount = q.answers.length;
+        if (answerCount < 2 || answerCount > 6) {
+          fail('  Q' + qNum + ' has ' + answerCount + ' answers (must be 2-6)');
+          structureValid = false;
+        } else {
+          pass('  Q' + qNum + ' has ' + answerCount + ' answers (valid)');
+        }
+
+        // Check each answer
+        q.answers.forEach(function(a, j) {
+          if (!a.text) {
+            fail('    Q' + qNum + ' Answer ' + j + ' missing text');
+            structureValid = false;
+          }
+          if (!a.scores || typeof a.scores.loadBalancer !== 'number' ||
+              typeof a.scores.applicationGateway !== 'number' ||
+              typeof a.scores.trafficManager !== 'number') {
+            fail('    Q' + qNum + ' Answer ' + j + ' has invalid scores');
+            structureValid = false;
+          }
+        });
+      }
+    });
+
+    if (structureValid) {
+      pass('All questions have valid structure');
+    }
+
+    // Test 3: Required dimensions present
+    heading('Test 3: Required Dimensions Coverage');
+    const requiredDimensions = [
+      "OSI Layer",
+      "Protocol Type",
+      "Geographic Distribution",
+      "SSL Offloading",
+      "URL-Based Routing",
+      "WAF/Security",
+      "Traffic Routing Method"
+    ];
+
+    const foundDimensions = QUESTIONS.map(function(q) { return q.dimension; });
+    requiredDimensions.forEach(function(dim) {
+      if (foundDimensions.indexOf(dim) !== -1) {
+        pass('Found dimension: ' + dim);
+      } else {
+        fail('Missing dimension: ' + dim);
+      }
+    });
+
+    // Test 4: Test evaluate function with complete answers
+    heading('Test 4: Evaluate Function');
+    if (typeof evaluate === 'function') {
+      pass('evaluate() function is defined');
+
+      // Test with all first answers
+      const allFirstAnswers = QUESTIONS.map(function() { return 0; });
+      const result1 = evaluate(allFirstAnswers);
+      if (result1) {
+        pass('evaluate() returns a result for complete answers');
+        info('  Recommended service: ' + result1.service);
+        info('  Scores: LB=' + result1.scores.loadBalancer +
+             ', AG=' + result1.scores.applicationGateway +
+             ', TM=' + result1.scores.trafficManager);
+        info('  Reasons count: ' + result1.reasons.length);
+
+        if (result1.reasons.length >= 2) {
+          pass('  Result has at least 2 reasons');
+        } else {
+          fail('  Result has only ' + result1.reasons.length + ' reason(s), need at least 2');
+        }
+      } else {
+        fail('evaluate() returned null for complete answers');
+      }
+
+      // Test with incomplete answers
+      const incompleteAnswers = [0, null, 0, 0, 0, 0, 0];
+      const result2 = evaluate(incompleteAnswers);
+      if (result2 === null) {
+        pass('evaluate() correctly returns null for incomplete answers');
+      } else {
+        fail('evaluate() should return null for incomplete answers');
+      }
+    } else {
+      fail('evaluate() function is not defined');
+    }
+
+    // Output all results
+    output.innerHTML = html;
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Azure Service Decision Tool</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="#section-home" class="nav-link">Home</a>
+        <a href="#section-wizard" class="nav-link">Decision Wizard</a>
+        <a href="#section-results" class="nav-link">Results</a>
+        <a href="#section-compare" class="nav-link">Comparison Table</a>
+        <a href="#section-cases" class="nav-link">Use Cases</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Homepage Section -->
+      <section id="section-home">
+        <h1>Azure Service Decision Tool</h1>
+        
+        <div class="purpose-statement">
+          <p>
+            Welcome to the Azure Service Decision Tool. This interactive application helps you choose the most appropriate Azure networking service for your specific requirements. Simply answer a series of questions about your needs, and our recommendation engine will analyze your responses to suggest the best service: Azure Load Balancer, Azure Application Gateway, or Azure Traffic Manager.
+          </p>
+        </div>
+
+        <div class="service-descriptions card-grid">
+          <div class="service-card">
+            <h2>Azure Load Balancer</h2>
+            <p>
+              Azure Load Balancer operates at Layer 4 (TCP/UDP transport layer) and provides high-performance, low-latency load balancing for all TCP and UDP applications. It is ideal for distributing network traffic within a single Azure region to virtual machines or cloud services. Load Balancer supports both inbound and outbound scenarios, provides high availability through health probes, and scales to handle millions of flows.
+            </p>
+          </div>
+
+          <div class="service-card">
+            <h2>Azure Application Gateway</h2>
+            <p>
+              Azure Application Gateway is a Layer 7 (HTTP/HTTPS application layer) load balancer that provides advanced traffic management capabilities. It includes features such as SSL/TLS termination, URL-based routing, session affinity, Web Application Firewall (WAF), and support for WebSocket and HTTP/2 protocols. Application Gateway is perfect for web applications that require content-based routing decisions and enhanced security.
+            </p>
+          </div>
+
+          <div class="service-card">
+            <h2>Azure Traffic Manager</h2>
+            <p>
+              Azure Traffic Manager is a DNS-based traffic routing service that enables you to distribute traffic globally across multiple Azure regions or external endpoints. It operates at the DNS level and supports multiple routing methods including performance-based, weighted, priority, and geographic routing. Traffic Manager is essential for building highly available, globally distributed applications with automatic failover capabilities.
+            </p>
+          </div>
+        </div>
+
+        <div class="cta-container">
+          <button id="btn-start-wizard" class="btn-primary" onclick="startWizard()">
+            Start Decision Wizard
+          </button>
+        </div>
+
+        <div class="quick-links">
+          <p>Or explore more information:</p>
+          <ul>
+            <li><a href="#section-compare">View Comparison Table</a></li>
+            <li><a href="#section-cases">Browse Use Cases</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Page sections will be added here -->
+      <section id="section-wizard" style="display:none;">
+        <h2>Decision Wizard</h2>
+        <div id="wizard-container">
+          <div id="wizard-progress" aria-live="polite"></div>
+          <div id="wizard-question"></div>
+          <div id="wizard-answers"></div>
+          <span id="wizard-validation" class="validation-message" role="alert" aria-live="assertive"></span>
+          <div id="wizard-navigation">
+            <button id="btn-previous" class="btn-nav">Previous</button>
+            <button id="btn-next" class="btn-nav">Next</button>
+            <button id="btn-submit" class="btn-nav" style="display:none;">Submit</button>
+            <button id="btn-reset" class="btn-secondary">Reset</button>
+          </div>
+        </div>
+      </section>
+      <!-- Results Section: shown after wizard completes; JS renderResults() populates #result-service, #result-description, #reasons-list -->
+      <section id="section-results" style="display:none;">
+        <h2 id="result-service">Recommended Service</h2>
+        <p id="result-description">Service description will appear here.</p>
+        <h3>Why this service?</h3>
+        <ul id="reasons-list">
+          <!-- Reasons are dynamically populated by renderResults() in app.js -->
+        </ul>
+        <div class="results-actions">
+          <button id="btn-restart-wizard" class="btn-primary">Restart Wizard</button>
+          <button id="btn-view-comparison" class="btn-secondary">View Comparison Table</button>
+        </div>
+      </section>
+
+      <section id="section-compare" style="display:none;">
+        <div class="table-wrapper">
+          <div id="comparison-table-container"></div>
+        </div>
+      </section>
+      <section id="section-cases" style="display:none;">
+        <div id="use-cases-container"></div>
+      </section>
+    </main>
+
+    <footer></footer>
+
+    <!-- Reset confirmation modal: displayed when the user clicks Reset during the wizard -->
+    <div id="modal-reset-overlay" class="modal-overlay" style="display:none;">
+      <div id="modal-reset" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
+        <h2 id="modal-reset-title">Reset Wizard</h2>
+        <p>Are you sure you want to reset? All of your current answers will be cleared and you will return to the first question.</p>
+        <div class="modal-actions">
+          <button id="btn-confirm-reset" class="btn-primary">Confirm Reset</button>
+          <button id="btn-cancel-reset" class="btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/decision-engine.js"></script>
+    <script src="js/comparison.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
